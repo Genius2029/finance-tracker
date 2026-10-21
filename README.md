@@ -28,7 +28,18 @@ A personal finance tracking web app — log expenses and income, categorize them
 ## Running locally
 1. Clone the repo
 2. Create a `.env` file with `DATABASE_URL` and `SECRET_KEY`
-3. `python3 -m venv venv && source venv/bin/activate`
-4. `pip install -r requirements.txt`
-5. `uvicorn app.main:app --reload`
-6. Open `http://127.0.0.1:8000/login`
+3. Start the project using Docker Compose:
+   ```bash
+   docker compose up --build -d
+   ```
+4. The application will start automatically and will be accessible at:
+   * Local server: `http://127.0.0.1:8000`
+   * Login page: `http://127.0.0.1:8000/login`
+5. To view the container logs (if you need to debug):
+   ```bash
+   docker compose logs -f app
+   ```
+6. To stop the application:
+   ```bash
+   docker compose down
+   ```
