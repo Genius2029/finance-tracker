@@ -4,8 +4,10 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     const email = document.getElementById("emailInput").value;
     const password = document.getElementById("passwordInput").value;
 
-    const response = await fetch(`/login?email=${email}&password=${password}`, {
-        method: "POST"
+    const response = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password })
     });
 
     if (response.ok) {
