@@ -1,5 +1,7 @@
 # Finance Tracker
 
+[한국어](README.ko.md)
+
 A personal finance web app: log income and expenses, organise them by category, filter by date and see where the money goes on a chart.
 
 ![CI](https://github.com/Genius2029/finance-tracker/actions/workflows/ci.yml/badge.svg)
