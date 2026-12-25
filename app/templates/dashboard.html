@@ -1,55 +1,88 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-currency="USD">
 <head>
-    <title>Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Finance Tracker</title>
+    <meta name="theme-color" content="#06204a">
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/static/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body>
-    <h1>Dashboard</h1>
-
-    <div class="dashboard-container">
-        <div class="left-panel">
-            <h2>Add Category</h2>
-            <form id="addCategoryForm">
-                <input type="text" id="categoryNameInput" placeholder="Category name">
-                <button type="submit">Add Category</button>
-            </form>
-
-            <h2>Filter</h2>
-            <form id="filterForm">
-                <input type="date" id="filterStartDate">
-                <input type="date" id="filterEndDate">
-                <button type="submit">Apply Filter</button>
-            </form>
-
-            <h2>Add Transaction</h2>
-            <form id="addTransactionForm">
-                <input type="number" id="amountInput" placeholder="Amount" step="0.01">
-                <select id="typeInput">
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
-                </select>
-                <select id="categoryInput"></select>
-                <input type="date" id="dateInput">
-                <input type="text" id="descriptionInput" placeholder="Description">
-                <button type="submit">Add</button>
-            </form>
+<body class="book">
+    <a class="skip" href="#list">Skip to transactions</a>
+    <header class="bar">
+        <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><circle cx="12" cy="14.5" r="1.8"/></svg>Finance Tracker</p>
+        <div class="period" role="group" aria-label="Period">
+            <button type="button" id="earlier" aria-label="Earlier"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+            <span id="periodName" aria-live="polite"></span>
+            <button type="button" id="later" aria-label="Later"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
         </div>
-
-        <div class="right-panel">
-            <h2>Spending Chart</h2>
-            <canvas id="spendingChart"></canvas>
-
-            <h2>Summary</h2>
-            <div id="summaryList"></div>
-
-            <h2>My Transactions</h2>
-            <div id="transactionsList"></div>
+        <div class="units" role="group" aria-label="Show by">
+            <button type="button" data-unit="month">Month</button>
+            <button type="button" data-unit="year">Year</button>
+            <button type="button" data-unit="dates" aria-expanded="false" aria-controls="datesForm">Dates</button>
         </div>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/static/dashboard.js"></script>
+        <button type="button" class="quiet" id="logout">Log out</button>
+        <form id="datesForm" hidden>
+            <label>From <input type="date" id="filterStartDate" required></label>
+            <label>To <input type="date" id="filterEndDate" required></label>
+            <button class="button small" type="submit">Show these dates</button>
+            <p class="error" id="datesError" role="alert"></p>
+        </form>
+    </header>
+
+    <main>
+        <section class="story" aria-labelledby="headline">
+            <h1 id="headline">&nbsp;</h1>
+            <p id="flows">&nbsp;</p>
+        </section>
+
+        <section class="survey" aria-label="Balance day by day">
+            <div id="ridge" aria-label="Balance by day, use the arrow keys"></div>
+        </section>
+
+        <div class="ledger">
+            <section aria-labelledby="whereTitle">
+                <div class="head"><h2 id="whereTitle">Where it went</h2><p id="compared"></p></div>
+                <ul id="summaryList"></ul>
+                <div id="sources"><h2>Where it came from</h2><ul id="incomeList"></ul></div>
+            </section>
+            <section aria-labelledby="listTitle" id="list" tabindex="-1">
+                <div class="head"><h2 id="listTitle">Transactions</h2><button type="button" class="link" id="clearPick" hidden>Show all</button>
+                    <label class="find"><span class="sr">Find by note</span><input type="search" id="find" placeholder="Find by note"></label></div>
+                <div id="transactionsList"></div>
+                <button type="button" class="quiet" id="more" hidden></button>
+            </section>
+        </div>
+    </main>
+
+    <aside id="entry" aria-labelledby="entryTitle">
+        <form id="entryForm" novalidate>
+            <div class="head"><h2 id="entryTitle">Add a transaction</h2><button type="button" class="quiet" id="closeEntry">Close</button></div>
+            <fieldset class="kind">
+                <legend class="sr">Type</legend>
+                <label><input type="radio" name="type" value="expense" checked><span><i class="out"></i>Went out</span></label>
+                <label><input type="radio" name="type" value="income"><span><i class="in"></i>Came in</span></label>
+            </fieldset>
+            <label class="amount" for="amountInput"><span class="sr">Amount</span><b id="sign">$</b><input type="text" inputmode="decimal" id="amountInput" placeholder="0.00" autocomplete="off"></label>
+            <fieldset class="chips">
+                <legend>Category</legend>
+                <div id="categoryChoices"></div>
+                <div class="new" id="newCategory" hidden><label class="sr" for="categoryNameInput">New category name</label><input id="categoryNameInput" placeholder="New category" maxlength="40" autocomplete="off"><button type="button" class="quiet" id="saveCategory">Create</button></div>
+            </fieldset>
+            <label for="descriptionInput">Note</label>
+            <input type="text" id="descriptionInput" placeholder="What was it?" maxlength="120" autocomplete="off">
+            <label for="dateInput">Date</label>
+            <input type="date" id="dateInput">
+            <p class="error" id="entryError" role="alert"></p>
+            <button class="button" type="submit" id="save">Add expense</button>
+            <button type="button" class="quiet wide" id="cancelEdit" hidden>Cancel editing</button>
+            <button type="button" class="link" id="deleteEdit" hidden>Delete this transaction</button>
+        </form>
+    </aside>
+    <button type="button" class="button" id="openEntry">Add a transaction</button>
+    <p id="toast" role="status"></p>
+    <script type="module" src="/static/dashboard.js"></script>
 </body>
 </html>

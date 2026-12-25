@@ -1,20 +1,18 @@
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
-    event.preventDefault();
+import { frame, terrain } from "/static/terrain.js";
+import { signIn, submitting } from "/static/session.js";
 
-    const email = document.getElementById("emailInput").value;
-    const password = document.getElementById("passwordInput").value;
+frame();
+terrain();
 
-    const response = await fetch("/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email, password: password })
-    });
+const form = document.getElementById("loginForm");
 
-    if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem("token", data.access_token);
-        window.location.href = "/dashboard";
-    } else {
-        alert("Invalid email or password")
-    }
+submitting(form, async () => {
+  const email = document.getElementById("emailInput");
+  const password = document.getElementById("passwordInput");
+  if (!email.value.trim()) return { text: "Enter your email.", field: email };
+  if (!password.value) return { text: "Enter your password.", field: password };
+  if (!(await signIn(email.value.trim(), password.value))) {
+    return { text: "The email and the password do not match. Check both and try again.", field: password };
+  }
+  location.href = "/dashboard";
 });
