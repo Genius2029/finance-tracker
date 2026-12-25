@@ -102,6 +102,8 @@ async def delete_transaction(
 
 @router.get("/transactions/summary")
 async def get_transaction_summary(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user)
 ):
@@ -112,8 +114,15 @@ async def get_transaction_summary(
             func.sum(Transaction.amount).label("total_amount")
         )
         .where(Transaction.user_id == current_user.id)
-        .group_by(Transaction.category_id, Transaction.type)
     )
+
+    if start_date:
+        query = query.where(Transaction.date >= start_date)
+    if end_date:
+        query = query.where(Transaction.date <= end_date)
+
+    query = query.group_by(Transaction.category_id, Transaction.type)
+
     result = await session.execute(query)
     rows = result.all()
 

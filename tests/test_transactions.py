@@ -122,6 +122,20 @@ async def test_summary_groups_by_category_and_type(api, user_headers, categories
     assert totals[(transport, "expense")] == pytest.approx(3.0)
 
 
+async def test_summary_follows_the_date_range(api, user_headers, categories):
+    await add_tx(api, user_headers, categories[0], amount=5, date="2026-01-31")
+    await add_tx(api, user_headers, categories[0], amount=7, date="2026-02-01")
+    await add_tx(api, user_headers, categories[0], amount=9, date="2026-03-01")
+
+    rows = (
+        await api.get(
+            "/transactions/summary?start_date=2026-02-01&end_date=2026-02-28", headers=user_headers
+        )
+    ).json()
+
+    assert [r["total"] for r in rows] == [pytest.approx(7.0)]
+
+
 async def test_summary_counts_only_own_transactions(api, user_headers, other_headers, categories):
     await add_tx(api, user_headers, categories[0], amount=5)
     await add_tx(api, other_headers, categories[0], amount=500)

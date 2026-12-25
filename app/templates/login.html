@@ -1,20 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Login</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in to Finance Tracker</title>
+    <meta name="theme-color" content="#06204a">
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="/static/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body>
-    <form id="loginForm">
-        <input type="email" id="emailInput" placeholder="Email">
-        <input type="password" id="passwordInput" placeholder="Password">
-        <button type="submit">Login</button>
-    </form>
-
-    <p>Not have account? <a href="/register">registration</a></p>
-
-    <script src="/static/script.js"></script>
+<body class="door">
+    <main>
+        <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><circle cx="12" cy="14.5" r="1.8"/></svg>Finance Tracker</p>
+        <h1>See the shape of your money</h1>
+        <form id="loginForm" novalidate>
+            <label for="emailInput">Email</label>
+            <input type="email" id="emailInput" autocomplete="email" spellcheck="false" required>
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" autocomplete="current-password" required>
+            <p class="error" id="formError" role="alert"></p>
+            <button class="button" type="submit">Log in</button>
+        </form>
+        <p class="aside">New here? <a href="/register">Create an account</a></p>
+    </main>
+    <script type="module" src="/static/script.js"></script>
 </body>
 </html>
